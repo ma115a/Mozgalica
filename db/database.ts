@@ -16,6 +16,7 @@ export interface User {
     username: string;
     tic_tac_toe_symbol: 'X' | 'O';
     tic_tac_toe_difficulty: 'easy' | 'medium' | 'hard';
+    sudoku_difficulty: 'easy' | 'medium' | 'hard' | 'expert';
 }
 
 
@@ -40,7 +41,8 @@ const initDB = async () => {
       id INTEGER PRIMARY KEY NOT NULL,
       username TEXT UNIQUE NOT NULL,
       tic_tac_toe_symbol TEXT NOT NULL DEFAULT 'X',
-        tic_tac_toe_difficulty TEXT NOT NULL DEFAULT 'medium'
+        tic_tac_toe_difficulty TEXT NOT NULL DEFAULT 'medium',
+        sudoku_difficulty TEXT NOT NULL DEFAULT 'easy'
     );
 
 `);
@@ -61,7 +63,7 @@ const createOrGetUser = async (username: string): Promise<User> => {
 
     const newUser = await db?.runAsync('INSERT INTO users(username) VALUES (?);', username);
     const id = newUser?.lastInsertRowId;
-    user = { id, username, tic_tac_toe_symbol: 'X', tic_tac_toe_difficulty: 'medium' };
+    user = { id, username, tic_tac_toe_symbol: 'X', tic_tac_toe_difficulty: 'medium', sudoku_difficulty: 'easy' };
     return user;
 }
 
@@ -72,6 +74,10 @@ const updateUserTicTacToeSymbol = async (username: string, symbol: 'X' | 'O') =>
 
 const updateUserTicTacToeDifficulty = async (username: string, difficulty: 'easy' | 'medium' | 'hard') => {
     await db?.runAsync('UPDATE users SET tic_tac_toe_difficulty = ? WHERE username = ?', difficulty, username);
+}
+
+const updateUserSudokuDifficulty = async (username: string, difficulty: 'easy' | 'medium' | 'hard' | 'expert') => {
+    await db?.runAsync('UPDATE users SET sudoku_difficulty = ? WHERE username = ?', difficulty, username);
 }
 
 const addScore = async (score: Score) => {
@@ -122,6 +128,7 @@ export const database = {
     getDB,
     createOrGetUser,
     updateUserTicTacToeDifficulty,
+    updateUserSudokuDifficulty,
     updateUserTicTacToeSymbol,
     addScore,
     getScores

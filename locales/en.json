@@ -49,6 +49,11 @@
   "tic_tac_toe_difficulty_easy": "Easy",
   "tic_tac_toe_difficulty_medium": "Medium",
   "tic_tac_toe_difficulty_hard": "Hard",
+  "sudoku_difficulty": "Sudoku Difficulty",
+  "sudoku_difficulty_easy": "Easy",
+  "sudoku_difficulty_medium": "Medium",
+  "sudoku_difficulty_hard": "Hard",
+  "sudoku_difficulty_expert": "Expert",
   "login": "Login",
- "all_games" : "All games"
+  "games_screen": "Games Screen"
 }

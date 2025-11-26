@@ -11,6 +11,7 @@ interface UserContextType {
     logout: () => Promise<void>;
     setTicTacToeSymbol: (symbol: 'X' | 'O') => Promise<void>;
     setTicTacToeDifficulty: (difficulty: 'easy' | 'medium' | 'hard') => Promise<void>;
+    setSudokuDifficulty: (difficulty: 'easy' | 'medium' | 'hard' | 'expert') => Promise<void>;
 }
 
 
@@ -61,13 +62,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
         }
     }
 
-
-
-
-
+    const setSudokuDifficulty = async (difficulty: 'easy' | 'medium' | 'hard' | 'expert') => {
+        if (user) {
+            await database.updateUserSudokuDifficulty(user.username, difficulty);
+            setUser({ ...user, sudoku_difficulty: difficulty });
+        }
+    }
 
     return (
-        <UserContext.Provider value={{ user, login, logout, setTicTacToeSymbol, setTicTacToeDifficulty }}>
+        <UserContext.Provider value={{ user, login, logout, setTicTacToeSymbol, setTicTacToeDifficulty, setSudokuDifficulty }}>
             {children}
         </UserContext.Provider>
     )

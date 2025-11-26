@@ -12,8 +12,7 @@
     "tic_tac_toe_scoring" : "Pobjeda: 10 bodova, Neriješeno: 5 bodova, Poraz: 0 bodova.",
   "math_quiz": "Matematički Kviz",
 
-    "math_quiz_rules" : "Odgovorite na 10 nasumičnih matematičkih pitanja što brže možete.",
-    "math_quiz_rules" : "Za svaki tačan odgovor dobijate 10 bodova.",
+    "math_quiz_rules" : "Odgovorite na 10 nasumičnih matematičkih pitanja što brže možete. Za svaki tačan odgovor dobijate 10 bodova.",
   "sudoku": "Sudoku",
     "sudoku_rules": "Popunite mrežu dimenzija 9x9 brojevima tako da svaka kolona, svaki red i svaka od devet podmreža dimenzija 3x3 koje čine mrežu sadrže sve cifre od 1 do 9.",
     "sudoku_scoring" : "Rezultat se zasniva na vremenu. Brže je bolje.",
@@ -50,6 +49,12 @@
   "tic_tac_toe_difficulty_easy": "Lako",
   "tic_tac_toe_difficulty_medium": "Srednje",
   "tic_tac_toe_difficulty_hard": "Teško",
-  "login": "Prijava"
+  "sudoku_difficulty": "Težina Sudoku-a",
+  "sudoku_difficulty_easy": "Lako",
+  "sudoku_difficulty_medium": "Srednje",
+  "sudoku_difficulty_hard": "Teško",
+  "sudoku_difficulty_expert": "Ekspert",
+  "login": "Prijava",
+  "games_screen": "Sve igre"
 }
 

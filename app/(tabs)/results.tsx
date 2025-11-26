@@ -24,6 +24,17 @@ const getGameIcon = (game: string) => {
     }
 };
 
+const formatDateWithTime = (isoString: string) => {
+    const date = new Date(isoString);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed
+    const year = date.getFullYear();
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+
+    return `${day}-${month}-${year} ${hours}:${minutes}`;
+};
+
 export default function ResultsScreen() {
     const { theme } = useTheme();
     const styles = createStyles(theme);
@@ -55,7 +66,7 @@ export default function ResultsScreen() {
                 <Text style={styles.username}>{item.username}</Text>
                 <Text style={styles.score}>{`${t('score')}: ${item.score}`}</Text>
             </View>
-            <Text style={styles.date}>{new Date(item.date).toLocaleDateString()}</Text>
+            <Text style={styles.date}>{formatDateWithTime(item.date)}</Text>
         </View>
     );
 
@@ -87,23 +98,25 @@ export default function ResultsScreen() {
             </Modal>
 
             <View style={styles.searchContainer}>
-                <TextInput
-                    placeholder={t('search_by_user')}
-                    value={searchUser}
-                    onChangeText={setSearchUser}
-                    style={styles.input}
-                    placeholderTextColor={theme.colors.outline}
-                />
-                <Pressable onPress={() => setModalVisible(true)} style={styles.input}>
-                    <View pointerEvents="none">
-                        <TextInput
-                            placeholder={t('search_by_game')}
-                            value={searchGame ? t(searchGame as any) : ''}
-                            editable={false}
-                            style={styles.input}
-                            placeholderTextColor={theme.colors.outline}
-                        />
-                    </View>
+                {/* User Search Input */}
+                <View style={styles.inputContainer}>
+                    <TextInput
+                        placeholder={t('search_by_user')}
+                        value={searchUser}
+                        onChangeText={setSearchUser}
+                        style={styles.inputField}
+                        placeholderTextColor={theme.colors.outline}
+                    />
+                </View>
+
+                {/* Game Filter "Input" */}
+                <Pressable onPress={() => setModalVisible(true)} style={styles.inputContainer}>
+                    <Text
+                        style={[styles.inputField, { color: searchGame ? theme.colors.text : theme.colors.outline }]}
+                        numberOfLines={1}
+                    >
+                        {searchGame ? t(searchGame as any) : t('search_by_game')}
+                    </Text>
                 </Pressable>
             </View>
             <FlatList
@@ -128,14 +141,21 @@ const createStyles = (theme: any) => StyleSheet.create({
         alignItems: 'center',
         gap: 8,
     },
-    input: {
+    inputContainer: {
         flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
         backgroundColor: theme.colors.surface,
-        color: theme.colors.text,
-        padding: 12,
         borderRadius: 8,
         borderWidth: 1,
         borderColor: theme.colors.border,
+        height: 50, // Set a fixed height for consistency
+    },
+    inputField: {
+        flex: 1,
+        paddingHorizontal: 12,
+        fontSize: 16,
+        color: theme.colors.text,
     },
     modalOverlay: {
         flex: 1,

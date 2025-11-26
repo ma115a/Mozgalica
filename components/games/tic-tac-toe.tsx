@@ -7,9 +7,9 @@ import { useUser } from '@/hooks/use-user';
 import { database } from '@/db/database';
 import { useLocalization } from '@/hooks/use-localization';
 import { findBestMove } from '@/lib/minimax';
-// import { GameEndModal } from '@/components/GameEndModal';
 import { useTheme } from '@/hooks/use-theme';
 import { GameEndModal } from '../GameEndModal';
+import { useRouter } from 'expo-router';
 
 type Player = 'X' | 'O';
 type Board = (Player | null)[];
@@ -33,11 +33,38 @@ const checkWinner = (board: Board): Player | 'TIE' | null => {
     return null;
 };
 
+// This function checks for immediate wins or blocks, making for a 'medium' difficulty AI.
+const findIntermediateMove = (board: Board, computerSymbol: Player, playerSymbol: Player): number => {
+    const emptyIndices = board.map((val, idx) => val === null ? idx : null).filter(val => val !== null) as number[];
+
+    // 1. Check if the computer can win in the next move
+    for (const index of emptyIndices) {
+        const tempBoard = [...board];
+        tempBoard[index] = computerSymbol;
+        if (checkWinner(tempBoard) === computerSymbol) {
+            return index;
+        }
+    }
+
+    // 2. Check if the player can win in the next move, and block them
+    for (const index of emptyIndices) {
+        const tempBoard = [...board];
+        tempBoard[index] = playerSymbol;
+        if (checkWinner(tempBoard) === playerSymbol) {
+            return index;
+        }
+    }
+
+    // 3. Otherwise, return -1 to indicate no strategic move was found
+    return -1;
+};
+
 export default function TicTacToeScreen() {
     const { theme } = useTheme();
     const styles = createStyles(theme);
     const { user } = useUser();
     const { t } = useLocalization();
+    const router = useRouter();
 
     const playerSymbol = user?.tic_tac_toe_symbol || 'X';
     const computerSymbol = playerSymbol === 'X' ? 'O' : 'X';
@@ -86,35 +113,40 @@ export default function TicTacToeScreen() {
     };
 
     useEffect(() => {
-        const currentWinner = checkWinner(board);
-        if (currentWinner) {
-            setWinner(currentWinner);
-            setGameOver(true);
-            saveScore(currentWinner === playerSymbol ? 'WIN' : 'LOSS');
-            setModalVisible(true);
-            return;
-        }
+        if (gameOver) return; // Prevent effect from running if game is already over
 
-        if (!board.includes(null)) {
+        const winnerResult = checkWinner(board);
+
+        if (winnerResult === 'X' || winnerResult === 'O') {
+            // Handle win or loss
+            setWinner(winnerResult);
+            setGameOver(true);
+            saveScore(winnerResult === playerSymbol ? 'WIN' : 'LOSS');
+            setModalVisible(true);
+        } else if (winnerResult === 'TIE') {
+            // Handle tie
             setWinner('TIE');
             setGameOver(true);
             saveScore('TIE');
             setModalVisible(true);
-            return;
-        }
-
-        if (!isPlayerTurn && !gameOver) {
-            // AI's turn
+        } else if (!isPlayerTurn) {
+            // Game is not over, handle AI turn
             const timeout = setTimeout(() => {
                 const emptyIndices = board.map((val, idx) => val === null ? idx : null).filter(val => val !== null) as number[];
-                let move;
+                let move = -1;
+
                 if (difficulty === 'hard') {
                     move = findBestMove([...board], playerSymbol, computerSymbol);
-                } else if (difficulty === 'medium' && Math.random() > 0.5) {
-                    move = findBestMove([...board], playerSymbol, computerSymbol);
-                } else {
+                } else if (difficulty === 'medium') {
+                    move = findIntermediateMove([...board], computerSymbol, playerSymbol);
+                    if (move === -1) {
+                        // If no strategic move, make a random one
+                        move = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+                    }
+                } else { // 'easy'
                     move = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
                 }
+
 
                 if (move !== -1) {
                     const newBoard = [...board];
@@ -170,6 +202,7 @@ export default function TicTacToeScreen() {
                     visible={modalVisible}
                     onDismiss={() => setModalVisible(false)}
                     onPlayAgain={resetGame}
+                    onGoToGames={() => router.push('/games')}
                     result={winner === playerSymbol ? 'WIN' : winner === 'TIE' ? 'TIE' : 'LOSS'}
                     message={'uga buga'}
                 />

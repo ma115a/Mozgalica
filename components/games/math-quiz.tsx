@@ -8,6 +8,7 @@ import _ from 'lodash';
 import { useLocalization } from '@/hooks/use-localization';
 import { useTheme } from '@/hooks/use-theme';
 import { GameEndModal } from '../GameEndModal';
+import { useRouter } from 'expo-router'; // Import useRouter
 
 const TOTAL_QUESTIONS = 10;
 
@@ -58,6 +59,7 @@ export default function MathQuizScreen() {
     const styles = createStyles(theme);
     const { user } = useUser();
     const { t } = useLocalization();
+    const router = useRouter(); // Initialize useRouter
 
     const [question, setQuestion] = useState<Question>(generateQuestion());
     const [score, setScore] = useState(0);
@@ -66,6 +68,7 @@ export default function MathQuizScreen() {
     const [isCorrect, setIsCorrect] = useState<boolean | null>(null);
     const [gameOver, setGameOver] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
+    const [gameResult, setGameResult] = useState<'WIN' | 'LOSS'>('LOSS'); // Math quiz: WIN if score > 0, LOSS if score is 0
 
     const resetGame = () => {
         setQuestion(generateQuestion());
@@ -74,6 +77,8 @@ export default function MathQuizScreen() {
         setSelectedAnswer(null);
         setIsCorrect(null);
         setGameOver(false);
+        setModalVisible(false);
+        setGameResult('LOSS');
     };
 
     const handleAnswerPress = (option: number) => {
@@ -83,8 +88,10 @@ export default function MathQuizScreen() {
         const correct = option === question.answer;
         setIsCorrect(correct);
 
+        let currentScore = score;
         if (correct) {
-            setScore(prev => prev + 10);
+            currentScore += 10;
+            setScore(currentScore);
         }
 
         setTimeout(() => {
@@ -95,12 +102,13 @@ export default function MathQuizScreen() {
                 setIsCorrect(null);
             } else {
                 setGameOver(true);
-                setModalVisible(true)
+                setModalVisible(true);
+                setGameResult(currentScore > 0 ? 'WIN' : 'LOSS'); // Set gameResult here
                 if (user?.username) {
                     database.addScore({
                         username: user?.username,
                         game: 'math_quiz',
-                        score: score + (correct ? 10 : 0),
+                        score: currentScore,
                         date: new Date().toISOString(),
                     });
                 }
@@ -113,12 +121,6 @@ export default function MathQuizScreen() {
         if (option === question.answer) return theme.colors.primary;
         if (option === selectedAnswer && !isCorrect) return theme.colors.notification;
         return theme.colors.surface;
-    }
-
-    if (gameOver) {
-        return (
-            <GameEndModal visible={modalVisible} onDismiss={() => setModalVisible(false)} onPlayAgain={resetGame} result={"UGA BUGA"} message={'test'} />
-        );
     }
 
     return (
@@ -146,6 +148,15 @@ export default function MathQuizScreen() {
                     </View>
                 </View>
             </View>
+
+            <GameEndModal
+                visible={modalVisible}
+                onDismiss={() => setModalVisible(false)}
+                onPlayAgain={resetGame}
+                onGoToGames={() => router.push('/games')}
+                result={gameResult}
+                message={t('final_score', { score: score })}
+            />
         </View>
     );
 }

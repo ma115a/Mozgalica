@@ -8,11 +8,12 @@ interface GameEndModalProps {
     visible: boolean;
     onDismiss: () => void;
     onPlayAgain: () => void;
+    onGoToGames: () => void;
     message: string;
     result: string;
 }
 
-export function GameEndModal({ visible, onDismiss, onPlayAgain, result }: GameEndModalProps) {
+export function GameEndModal({ visible, onDismiss, onPlayAgain, onGoToGames, result }: GameEndModalProps) {
     const { theme } = useTheme();
     const styles = createStyles(theme);
     const { t } = useLocalization();
@@ -31,10 +32,9 @@ export function GameEndModal({ visible, onDismiss, onPlayAgain, result }: GameEn
     }, [visible, animatedValue]);
 
     const getMessage = () => {
-        // if (result === 'WIN') return t('you_won');
-        // if (result === 'TIE') return t('tie');
-        // return t('you_lost');
-        return t(result)
+        if (result === 'WIN') return t('you_won');
+        if (result === 'TIE') return t('tie');
+        return t('you_lost');
     };
 
     return (
@@ -52,6 +52,9 @@ export function GameEndModal({ visible, onDismiss, onPlayAgain, result }: GameEn
                         </Text>
                         <TouchableOpacity style={styles.button} onPress={onPlayAgain}>
                             <Text style={styles.buttonText}>{t('play_again')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={[styles.button, styles.secondaryButton]} onPress={onGoToGames}>
+                            <Text style={[styles.buttonText, styles.secondaryButtonText]}>{t('games_screen')}</Text>
                         </TouchableOpacity>
                     </Animated.View>
                 </View>
@@ -91,10 +94,18 @@ const createStyles = (theme: any) => StyleSheet.create({
         padding: 16,
         borderRadius: 8,
         alignItems: 'center',
+        width: '100%',
     },
     buttonText: {
         color: theme.colors.background,
         fontSize: 16,
         fontWeight: 'bold',
+    },
+    secondaryButton: {
+        marginTop: 10,
+        backgroundColor: theme.colors.surfaceVariant,
+    },
+    secondaryButtonText: {
+        color: theme.colors.primary,
     },
 });

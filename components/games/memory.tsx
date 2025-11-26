@@ -9,6 +9,7 @@ import { AppLogo } from '@/components/AppLogo';
 import { useLocalization } from '@/hooks/use-localization';
 import { useTheme } from '@/hooks/use-theme';
 import { GameEndModal } from '../GameEndModal';
+import { useRouter } from 'expo-router'; // Import useRouter
 
 const ICONS = [
     'apple', 'rocket', 'anchor', 'camera', 'car', 'compass', 'crown', 'diamond'
@@ -30,6 +31,7 @@ export default function MemoryGameScreen() {
     const styles = createStyles(theme);
     const { user } = useUser();
     const { t } = useLocalization();
+    const router = useRouter(); // Initialize useRouter
 
     const [cards, setCards] = useState<CardType[]>(generateShuffledDeck());
     const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
@@ -37,6 +39,7 @@ export default function MemoryGameScreen() {
     const [moves, setMoves] = useState(0);
     const [gameOver, setGameOver] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
+    const [gameResult, setGameResult] = useState<'WIN' | 'LOSS' | 'TIE'>('WIN');
 
     const resetGame = () => {
         setCards(generateShuffledDeck());
@@ -44,6 +47,8 @@ export default function MemoryGameScreen() {
         setMatchedPairs([]);
         setMoves(0);
         setGameOver(false);
+        setModalVisible(false);
+        setGameResult('WIN');
     };
 
     const handleCardPress = (index: number) => {
@@ -80,7 +85,8 @@ export default function MemoryGameScreen() {
     useEffect(() => {
         if (matchedPairs.length === ICONS.length) {
             setGameOver(true);
-            setModalVisible(true)
+            setModalVisible(true);
+            setGameResult('WIN'); // Set gameResult here
             const score = Math.max(0, 100 - moves);
             if (user?.username) {
                 database.addScore({
@@ -117,20 +123,24 @@ export default function MemoryGameScreen() {
                 <View style={styles.header}>
                     <Text style={styles.headerText}>{t('moves', { moves: moves })}</Text>
                 </View>
-                {gameOver ? (
-                    <GameEndModal visible={modalVisible} onDismiss={() => setModalVisible(false)} onPlayAgain={resetGame} result={"UGA BUGA"} message={"uga buga"} />
-                ) : (
-                    <View style={styles.listContainer}>
-                        <FlatList
-                            data={cards}
-                            renderItem={renderCard}
-                            keyExtractor={(item) => item.id.toString()}
-                            numColumns={4}
-                            contentContainerStyle={styles.list}
-                        />
-                    </View>
-                )}
+                <View style={styles.listContainer}>
+                    <FlatList
+                        data={cards}
+                        renderItem={renderCard}
+                        keyExtractor={(item) => item.id.toString()}
+                        numColumns={4}
+                        contentContainerStyle={styles.list}
+                    />
+                </View>
             </View>
+            <GameEndModal
+                visible={modalVisible}
+                onDismiss={() => setModalVisible(false)}
+                onPlayAgain={resetGame}
+                onGoToGames={() => router.push('/games')}
+                result={gameResult}
+                message={t('moves', { moves: moves })}
+            />
         </View>
     );
 }

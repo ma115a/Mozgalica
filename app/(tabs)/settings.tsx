@@ -3,96 +3,106 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useTheme } from "@/hooks/use-theme";
 import { useUser } from "@/hooks/use-user";
 import { useLocalization } from "@/hooks/use-localization";
+import { useState } from "react";
+import { SettingsOptionModal } from "@/components/SettingsOptionModal";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-
-
-
-
-export default function Settings() {
-
-
+const SettingRow = ({ label, value, onPress }: { label: string, value: string, onPress: () => void }) => {
     const { theme } = useTheme();
     const styles = createStyles(theme);
-    const { user, logout, setTicTacToeSymbol, setTicTacToeDifficulty } = useUser();
-
-    const { t, locale, setLocale } = useLocalization();
     return (
+        <TouchableOpacity style={styles.settingRow} onPress={onPress}>
+            <Text style={styles.settingText}>{label}</Text>
+            <View style={styles.valueContainer}>
+                <Text style={styles.settingValue}>{value}</Text>
+                <MaterialCommunityIcons name="chevron-right" size={24} color={theme.colors.onSurfaceVariant} />
+            </View>
+        </TouchableOpacity>
+    );
+};
 
+export default function Settings() {
+    const { theme } = useTheme();
+    const styles = createStyles(theme);
+    const { user, logout, setTicTacToeSymbol, setTicTacToeDifficulty, setSudokuDifficulty } = useUser();
+    const { t, locale, setLocale } = useLocalization();
+
+    const [modalVisible, setModalVisible] = useState(false);
+    const [modalConfig, setModalConfig] = useState<{ title: string; options: { label: string; value: any; }[]; onSelect: (value: any) => void; } | null>(null);
+
+    const openModal = (config: typeof modalConfig) => {
+        setModalConfig(config);
+        setModalVisible(true);
+    };
+
+    const languageOptions = [
+        { label: 'English', value: 'en' },
+        { label: 'Srpski', value: 'sr' },
+    ];
+
+    const ticTacToeSymbolOptions = [
+        { label: 'X', value: 'X' },
+        { label: 'O', value: 'O' },
+    ];
+
+    const ticTacToeDifficultyOptions = [
+        { label: t('tic_tac_toe_difficulty_easy'), value: 'easy' },
+        { label: t('tic_tac_toe_difficulty_medium'), value: 'medium' },
+        { label: t('tic_tac_toe_difficulty_hard'), value: 'hard' },
+    ];
+
+    const sudokuDifficultyOptions = [
+        { label: t('sudoku_difficulty_easy'), value: 'easy' },
+        { label: t('sudoku_difficulty_medium'), value: 'medium' },
+        { label: t('sudoku_difficulty_hard'), value: 'hard' },
+        { label: t('sudoku_difficulty_expert'), value: 'expert' },
+    ];
+
+    return (
         <View style={styles.container}>
-
-
             <View style={styles.section}>
                 <Text style={styles.subheader}>{t('settings')}</Text>
-                <View style={styles.setting}>
-                    <Text style={styles.settingText}>{t('language')}</Text>
-                    <View style={styles.segmentedButtons}>
-                        <TouchableOpacity
-                            style={[styles.button, locale === 'en' && styles.activeButton]}
-                            onPress={() => setLocale('en')}
-                        >
-                            <Text style={[styles.buttonText, locale === 'en' && styles.activeButtonText]}>English</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={[styles.button, locale === 'sr' && styles.activeButton]}
-                            onPress={() => setLocale('sr')}
-                        >
-                            <Text style={[styles.buttonText, locale === 'sr' && styles.activeButtonText]}>Srpski</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
+                <SettingRow
+                    label={t('language')}
+                    value={languageOptions.find(o => o.value === locale)?.label || ''}
+                    onPress={() => openModal({ title: t('select_language'), options: languageOptions, onSelect: setLocale })}
+                />
             </View>
 
-
             <View style={styles.divider} />
 
             {user && (
-                <View style={styles.section}>
-                    <Text style={styles.subheader}>{t('tic_tac_toe')}</Text>
-                    <View style={styles.setting}>
-                        <Text style={styles.settingText}>{t('tic_tac_toe_symbol')}</Text>
-                        <View style={styles.segmentedButtons}>
-                            <TouchableOpacity
-                                style={[styles.button, user.tic_tac_toe_symbol === 'X' && styles.activeButton]}
-                                onPress={() => setTicTacToeSymbol('X')}
-                            >
-                                <Text style={[styles.buttonText, user.tic_tac_toe_symbol === 'X' && styles.activeButtonText]}>X</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[styles.button, user.tic_tac_toe_symbol === 'O' && styles.activeButton]}
-                                onPress={() => setTicTacToeSymbol('O')}
-                            >
-                                <Text style={[styles.buttonText, user.tic_tac_toe_symbol === 'O' && styles.activeButtonText]}>O</Text>
-                            </TouchableOpacity>
-                        </View>
+                <>
+                    <View style={styles.section}>
+                        <Text style={styles.subheader}>{t('tic_tac_toe')}</Text>
+                        <SettingRow
+                            label={t('tic_tac_toe_symbol')}
+                            value={user.tic_tac_toe_symbol}
+                            onPress={() => openModal({ title: t('tic_tac_toe_symbol'), options: ticTacToeSymbolOptions, onSelect: setTicTacToeSymbol })}
+                        />
+                        <SettingRow
+                            label={t('tic_tac_toe_difficulty')}
+                            value={ticTacToeDifficultyOptions.find(o => o.value === user.tic_tac_toe_difficulty)?.label || ''}
+                            onPress={() => openModal({ title: t('tic_tac_toe_difficulty'), options: ticTacToeDifficultyOptions, onSelect: setTicTacToeDifficulty })}
+                        />
                     </View>
-                    <View style={styles.setting}>
-                        <Text style={styles.settingText}>{t('tic_tac_toe_difficulty')}</Text>
-                        <View style={styles.segmentedButtons}>
-                            <TouchableOpacity
-                                style={[styles.button, user.tic_tac_toe_difficulty === 'easy' && styles.activeButton]}
-                                onPress={() => setTicTacToeDifficulty('easy')}
-                            >
-                                <Text style={[styles.buttonText, user.tic_tac_toe_difficulty === 'easy' && styles.activeButtonText]}>{t('tic_tac_toe_difficulty_easy')}</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[styles.button, user.tic_tac_toe_difficulty === 'medium' && styles.activeButton]}
-                                onPress={() => setTicTacToeDifficulty('medium')}
-                            >
-                                <Text style={[styles.buttonText, user.tic_tac_toe_difficulty === 'medium' && styles.activeButtonText]}>{t('tic_tac_toe_difficulty_medium')}</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                                style={[styles.button, user.tic_tac_toe_difficulty === 'hard' && styles.activeButton]}
-                                onPress={() => setTicTacToeDifficulty('hard')}
-                            >
-                                <Text style={[styles.buttonText, user.tic_tac_toe_difficulty === 'hard' && styles.activeButtonText]}>{t('tic_tac_toe_difficulty_hard')}</Text>
-                            </TouchableOpacity>
-                        </View>
+
+                    <View style={styles.divider} />
+
+                    <View style={styles.section}>
+                        <Text style={styles.subheader}>{t('sudoku')}</Text>
+                        <SettingRow
+                            label={t('sudoku_difficulty')}
+                            value={sudokuDifficultyOptions.find(o => o.value === user.sudoku_difficulty)?.label || ''}
+                            onPress={() => openModal({ title: t('sudoku_difficulty'), options: sudokuDifficultyOptions, onSelect: setSudokuDifficulty })}
+                        />
                     </View>
-                </View>
+                </>
             )}
-            <View style={styles.divider} />
-            {user && (
 
+            <View style={styles.divider} />
+
+            {user && (
                 <View style={styles.logoutContainer}>
                     <Text style={styles.usernameText}>
                         {t('username')}: {user.username}
@@ -102,6 +112,16 @@ export default function Settings() {
                     </TouchableOpacity>
                 </View>
             )}
+
+            {modalConfig && (
+                <SettingsOptionModal
+                    visible={modalVisible}
+                    title={modalConfig.title}
+                    options={modalConfig.options}
+                    onSelect={modalConfig.onSelect}
+                    onDismiss={() => setModalVisible(false)}
+                />
+            )}
         </View>
     )
 }
@@ -110,49 +130,40 @@ const createStyles = (theme: any) => StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: theme.colors.background,
-        // backgroundColor: 'red'
     },
     section: {
-        padding: 16,
+        paddingHorizontal: 16,
+        paddingTop: 16,
     },
     subheader: {
         fontSize: 16,
         fontWeight: 'bold',
         color: theme.colors.primary,
-        marginBottom: 16,
+        marginBottom: 8,
     },
-    setting: {
+    settingRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 16,
+        paddingVertical: 12,
     },
     settingText: {
         fontSize: 16,
         color: theme.colors.text,
     },
-    segmentedButtons: {
+    valueContainer: {
         flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
     },
-    button: {
-        paddingVertical: 8,
-        paddingHorizontal: 16,
-        borderRadius: 20,
-        backgroundColor: theme.colors.surface,
-        marginHorizontal: 4,
-    },
-    activeButton: {
-        backgroundColor: theme.colors.primary,
-    },
-    buttonText: {
-        color: theme.colors.text,
-    },
-    activeButtonText: {
-        color: theme.colors.background,
+    settingValue: {
+        fontSize: 16,
+        color: theme.colors.onSurfaceVariant,
     },
     divider: {
         height: 1,
         backgroundColor: theme.colors.border,
+        marginTop: 16,
     },
     logoutContainer: {
         marginTop: 32,
