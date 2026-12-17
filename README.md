@@ -86,7 +86,3 @@ The project is configured for [EAS Build](https://docs.expo.dev/build/introducti
 ```bash
 npx eas build --platform android --profile preview
 ```
-
-## Author
-
-<!-- TODO: name, student ID, faculty, academic year -->
