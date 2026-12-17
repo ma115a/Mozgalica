@@ -18,7 +18,7 @@ export default function TabLayout() {
             tabBarActiveTintColor: theme.colors.primary,
             tabBarInactiveTintColor: theme.colors.onSurface
         }}>
-            <Tabs.Screen name="games" options={{
+            <Tabs.Screen name="index" options={{
                 title: t('games'),
                 tabBarIcon: ({ color, size }) => (
                     <MaterialCommunityIcons name='gamepad-variant' size={size} color={color} />

@@ -91,7 +91,7 @@ export default function Games() {
                 <Text style={styles.cardTitle}>{t(item.titleKey)}</Text>
             </TouchableOpacity>
             <View style={styles.cardAction}>
-                <Link href={{ pathname: `../game/[id]`, params: { id: item.id, name: item.titleKey } }} asChild>
+                <Link href={{ pathname: `/game/[id]`, params: { id: item.id, name: item.titleKey } }} asChild>
                     <TouchableOpacity style={styles.button}>
                         <Text style={styles.buttonText}>{t('play')}</Text>
                     </TouchableOpacity>

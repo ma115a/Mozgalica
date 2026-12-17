@@ -55,6 +55,8 @@
   "sudoku_difficulty_hard": "Teško",
   "sudoku_difficulty_expert": "Ekspert",
   "login": "Prijava",
-  "games_screen": "Sve igre"
+  "games_screen": "Sve igre",
+  "page_not_found": "Ups! Ova stranica ne postoji.",
+  "go_to_home": "Idi na početni ekran!"
 }
 

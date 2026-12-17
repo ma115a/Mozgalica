@@ -202,7 +202,7 @@ export default function TicTacToeScreen() {
                     visible={modalVisible}
                     onDismiss={() => setModalVisible(false)}
                     onPlayAgain={resetGame}
-                    onGoToGames={() => router.push('/games')}
+                    onGoToGames={() => router.push('/')}
                     result={winner === playerSymbol ? 'WIN' : winner === 'TIE' ? 'TIE' : 'LOSS'}
                     message={'uga buga'}
                 />

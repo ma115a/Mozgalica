@@ -153,7 +153,7 @@ export default function MathQuizScreen() {
                 visible={modalVisible}
                 onDismiss={() => setModalVisible(false)}
                 onPlayAgain={resetGame}
-                onGoToGames={() => router.push('/games')}
+                onGoToGames={() => router.push('/')}
                 result={gameResult}
                 message={t('final_score', { score: score })}
             />

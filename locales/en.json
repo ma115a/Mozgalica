@@ -55,5 +55,7 @@
   "sudoku_difficulty_hard": "Hard",
   "sudoku_difficulty_expert": "Expert",
   "login": "Login",
-  "games_screen": "Games Screen"
+  "games_screen": "Games Screen",
+  "page_not_found": "Oops! This screen doesn't exist.",
+  "go_to_home": "Go to home screen!"
 }

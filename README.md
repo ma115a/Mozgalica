@@ -1,50 +1,92 @@
-# Welcome to your Expo app 👋
+# Mozgalica
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile brain-games app built with React Native and Expo, made as a faculty project for the *<!-- TODO: course name -->* course at ETF.
 
-## Get started
+The name means "brain teaser" in Serbian. The app bundles four small puzzle games, keeps a local score history per player, and runs in English or Serbian.
 
-1. Install dependencies
+## Games
 
-   ```bash
-   npm install
-   ```
+| Game | How it works | Scoring |
+|---|---|---|
+| **Memory Match** | Flip cards to find matching pairs. | 100 − number of moves |
+| **Tic-Tac-Toe** | Play against the computer. Easy plays randomly, Medium takes wins and blocks threats, Hard uses minimax and can't be beaten. | Win 10, tie 5, loss 0 |
+| **Math Quiz** | Answer 10 random arithmetic questions. | 10 points per correct answer |
+| **Sudoku** | Classic 9×9 Sudoku, with puzzles generated on the fly in four difficulties (easy to expert). | 100 for a solved puzzle |
 
-2. Start the app
+## Features
 
-   ```bash
-   npx expo start
-   ```
+- **Player profiles.** Enter a username to play. The app creates the profile on first login and remembers it between launches.
+- **Per-player settings.** Tic-Tac-Toe symbol (X/O), Tic-Tac-Toe difficulty and Sudoku difficulty are saved for each user.
+- **Results screen.** The full score history, newest first, with search by username and by game.
+- **Game details.** Each game has a details sheet with its rules and scoring.
+- **Localization.** English and Serbian, switchable in Settings.
+- **Light and dark theme.** Follows the system setting.
+- **Offline.** All data lives in a local SQLite database on the device.
 
-In the output, you'll find options to open the app in a
+## Tech stack
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- [Expo](https://expo.dev) SDK 54 with React Native 0.81 and React 19 (New Architecture and React Compiler enabled)
+- [Expo Router](https://docs.expo.dev/router/introduction/) for file-based navigation (bottom tabs plus a game stack)
+- [React Native Paper](https://reactnativepaper.com/) for Material Design UI
+- [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) for storage, inspectable during development with the Drizzle Studio dev-tools plugin
+- AsyncStorage for remembering the logged-in user
+- [i18n-js](https://github.com/fnando/i18n) with expo-localization for translations
+- [sudoku-gen](https://www.npmjs.com/package/sudoku-gen) for generating Sudoku puzzles
+- TypeScript throughout
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Project structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/
+  _layout.tsx          Root layout: providers, splash screen, DB init
+  +not-found.tsx       404 screen
+  (tabs)/
+    index.tsx          Games list (home)
+    results.tsx        Score history with search
+    settings.tsx       Language, game preferences, logout
+  game/[id].tsx        Screen that hosts the selected game
+components/
+  games/               memory, tic-tac-toe, math-quiz, sudoku
+  GameDetailsModal.tsx, GameEndModal.tsx, LoginModal.tsx, ...
+db/database.ts         SQLite schema and queries (users, scores)
+hooks/                 use-user, use-theme, use-localization contexts
+lib/
+  minimax.ts           Tic-Tac-Toe AI
+  i18n.ts              i18n setup
+locales/               en.json, sr.json
+constants/themes.ts    Light and dark Paper themes
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Data model
 
-## Learn more
+The SQLite database (`mozgalica.db`) has two tables:
 
-To learn more about developing your project with Expo, look at the following resources:
+- **users**: `username` (unique), `tic_tac_toe_symbol`, `tic_tac_toe_difficulty`, `sudoku_difficulty`
+- **scores**: `username`, `game`, `score`, `date` (ISO timestamp)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Running the project
 
-## Join the community
+Requirements: Node.js (LTS) and npm. To run on a device you also need the Expo Go app, or Android Studio for an emulator.
 
-Join our community of developers creating universal apps.
+```bash
+npm install
+npx expo start
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Then scan the QR code with Expo Go, or press `a` to open an Android emulator. If your phone can't reach your computer on the local network, use tunnel mode:
+
+```bash
+npx expo start --tunnel
+```
+
+### Building an APK
+
+The project is configured for [EAS Build](https://docs.expo.dev/build/introduction/). The `preview` profile produces an installable APK:
+
+```bash
+npx eas build --platform android --profile preview
+```
+
+## Author
+
+<!-- TODO: name, student ID, faculty, academic year -->
